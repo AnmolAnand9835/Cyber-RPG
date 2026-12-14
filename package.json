@@ -1,19 +1,15 @@
 {
   "name": "cyber-rpg",
   "version": "1.0.0",
-  "description": "Archived cyberpunk multiplayer RPG for Discord",
+  "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test"
+    "start": "node index.js"
   },
   "keywords": [],
   "author": "",
-  "license": "MIT",
+  "license": "ISC",
   "type": "commonjs",
-  "engines": {
-    "node": ">=20.19.0"
-  },
   "dependencies": {
     "@mgalacyber/discord-oauth2": "^1.9.6",
     "cookie-parser": "^1.4.7",
@@ -22,6 +18,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.7.2"
+    "mongoose": "^9.7.2",
+    "morgan": "^1.11.0"
   }
 }

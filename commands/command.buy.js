@@ -13,18 +13,14 @@ module.exports = async (message) => {
     if (!args[2]) {
       return message.reply("Usage: `sudo buy <item>`");
     }
-    const itemName = args.slice(2).join(" ").trim().toLowerCase();
+    const itemName = args[2].toLowerCase();
 
     const item = await shop.findOne({
-      name: new RegExp(`^${itemName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"),
+      name: itemName,
     });
 
     if (!item) {
       return message.reply("❌ Item not found.");
-    }
-
-    if (!item.isAvailable) {
-      return message.reply("❌ This item is not currently available.");
     }
 
     if (player.credits < item.price) {
@@ -41,17 +37,17 @@ module.exports = async (message) => {
       player.inventory.push({
         name: item.name,
         emoji: item.emoji,
-        durability: item.maxDurability,
+        durablity: item.maxDurability,
         quantity: 1,
       });
     } else {
       isItem.quantity++;
     }
 
-    await MissionManager.update(player, {
+    MissionManager.update(player, {
       type: "buy_item",
-      item: item.name.toLowerCase(),
-    }, message);
+      item: itemName,
+    },message);
 
     message.reply(
       `✅ Purchased ${item.name}

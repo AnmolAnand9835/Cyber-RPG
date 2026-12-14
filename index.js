@@ -1,15 +1,7 @@
 require("dotenv").config();
 const db = require("./db/connect");
 
-const missingEnvironment = ["YOUR_BOT_TOKEN", "MONGO_URI"].filter(
-  (name) => !process.env[name],
-);
-if (missingEnvironment.length) {
-  throw new Error(
-    `Missing required environment variables: ${missingEnvironment.join(", ")}`,
-  );
-}
-const databaseConnection = db(process.env.MONGO_URI);
+db(process.env.MONGO_URI);
 
 const express = require("express");
 const app = express();
@@ -107,24 +99,8 @@ const normalizeSlashInteraction = (interaction, commandName, extraArgs = []) => 
     author,
     channel: interaction.channel,
     content: `sudo${extraArgs.length ? ` ${commandName} ${extraArgs.join(" ")}` : ` ${commandName}`}`,
-    reply: (payload) =>
-      interaction.replied || interaction.deferred
-        ? interaction.followUp(payload)
-        : interaction.reply(payload),
+    reply: (payload) => interaction.reply(payload),
   };
-};
-
-const runCommand = async (handler, message) => {
-  try {
-    await handler(message);
-  } catch (error) {
-    console.error("Discord command failed:", error);
-    try {
-      await message.reply("❌ The command could not be completed.");
-    } catch (replyError) {
-      console.error("Failed to report the command error:", replyError);
-    }
-  }
 };
 
 const client = new Client({
@@ -177,75 +153,77 @@ client.on("interactionCreate", async (interaction) => {
     commandMessage = normalizeSlashInteraction(interaction, interaction.commandName);
   }
 
-  await runCommand(handler, commandMessage);
+  await handler(commandMessage);
 });
 
 client.on("messageCreate", (message) => {
   if (message.author.bot) return;
 
   if (message.content === "sudo start") {
-    runCommand(start, message);
+    start(message);
   }
 
   if (message.content === "sudo help") {
-    runCommand(help, message);
+    help(message);
   }
 
   if (message.content === "sudo cash") {
-    runCommand(cash, message);
+    cash(message);
   }
 
   if (message.content === "sudo profile") {
-    runCommand(profile, message);
+    profile(message);
   }
 
   if (message.content === "sudo explore") {
-    runCommand(explore, message);
+    explore(message);
   }
 
   if (message.content === "sudo shop") {
-    runCommand(shop, message);
+    shop(message);
   }
 
   if (message.content === "sudo daily") {
-    runCommand(daily, message);
+    daily(message);
   }
 
   if (message.content === "sudo inventory") {
-    runCommand(inventory, message);
+    inventory(message);
   }
 
   if (message.content.startsWith("sudo buy")) {
-    runCommand(buy, message);
+    buy(message);
   }
 
   if (message.content.startsWith("sudo")) {
-    runCommand(update, message);
+    update(message);
   }
 
   if (message.content === "sudo leaderboard") {
-    runCommand(leaderBoard, message);
+    leaderBoard(message);
   }
 
   if(message.content === "sudo quit"){
-    runCommand(quit, message);
+    quit(message);
   }
   if(message.content === "sudo mission"){
-    runCommand(mission, message);
+    mission(message);
   }
 
   if(message.content.startsWith("sudo start mission")){
-    runCommand(startMission, message);
+    startMission(message)
   }
 
   if(message.content === "sudo repair"){
-    runCommand(repair, message);
+    repair(message)
   }
 
   if(message.content === "sudo deliver"){
-    runCommand(deliver, message);
+    deliver(message)
   }
 });
+
+client.login(TOKEN);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -269,21 +247,6 @@ app.use("/api/shop", require("./routes/shop.route"));
 app.use("/api/leaderboard", require("./routes/leaderboard.route"));
 app.use("/api/auth", require("./routes/auth.route"));
 app.use("/", require("./routes/me.route"));
-app.use("/auth", require("./controllers/auth.controller"));
+app.use(require("./controllers/auth.controller"));
 
-const port = Number(process.env.PORT || 3000);
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("PORT must be an integer between 1 and 65535.");
-}
-
-databaseConnection
-  .then(() => client.login(TOKEN))
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`Cyber RPG API listening on port ${port}.`);
-    });
-  })
-  .catch((error) => {
-    console.error("Cyber RPG startup failed:", error);
-    process.exitCode = 1;
-  });
+app.listen(process.env.PORT);

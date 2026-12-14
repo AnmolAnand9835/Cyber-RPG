@@ -1,12 +1,3 @@
 node_modules/
 .env
-.env.*
-!.env.example
-coverage/
-dist/
-build/
-*.log
-npm-debug.log*
-yarn-debug.log*
-.DS_Store
-Thumbs.db
+noob.js

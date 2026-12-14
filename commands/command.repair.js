@@ -47,17 +47,17 @@ module.exports = async (message) => {
     player.inventory.push({
       name: "fixed_pc",
       emoji: "🖥️",
-      durability: null,
+      durablity: null,
       quantity: 1,
     });
   }else{
   fixedPc.quantity++;
   }
 
-  await MissionManager.update(player, {
+  MissionManager.update(player, {
     type: "repair",
     target: "broken_pc",
-  }, message);
+  },message);
 
   await player.save();
 
